@@ -5,9 +5,9 @@
     "@purierca"
   ],
   "config_flow": true,
-  "documentation": "https://github.com/purierca/focus-ferry",
+  "documentation": "https://github.com/purierca/StayFree-Focus-Ferry",
   "integration_type": "service",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/purierca/focus-ferry/issues",
-  "version": "0.5.0"
+  "issue_tracker": "https://github.com/purierca/StayFree-Focus-Ferry/issues",
+  "version": "0.5.1"
 }

@@ -10,7 +10,8 @@
       }
     },
     "error": {
-      "pair_failed": "Could not pair. Check connectivity and try a fresh StayFree code."
+      "pair_failed": "Could not pair. Check connectivity and try a fresh StayFree code.",
+      "invalid_code": "Enter the six-digit pairing code from StayFree."
     },
     "abort": {
       "already_configured": "Focus Ferry is already configured."

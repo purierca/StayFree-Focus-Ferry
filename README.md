@@ -4,7 +4,7 @@ Bring StayFree screen time, synced limits and Android reminders into Home Assist
 
 ## Install
 
-1. [Add Focus Ferry to HACS / Marketplace](https://my.home-assistant.io/redirect/hacs_repository/?owner=purierca&repository=Focus-Ferry&category=integration). Alternatively, open **Custom repositories**, paste `https://github.com/purierca/Focus-Ferry`, and select **Integration**.
+1. [Add Focus Ferry to HACS / Marketplace](https://my.home-assistant.io/redirect/hacs_repository/?owner=purierca&repository=StayFree-Focus-Ferry&category=integration). Alternatively, open **Custom repositories**, paste `https://github.com/purierca/StayFree-Focus-Ferry`, and select **Integration**.
 2. Download **Focus Ferry** and restart Home Assistant.
 3. Open **Settings → Devices & services → Add integration → Focus Ferry**.
 

@@ -21,14 +21,24 @@ class Flow(config_entries.ConfigFlow, domain=DOMAIN):
         self._abort_if_unique_id_configured()
         errors = {}
         if user_input:
-            try:
-                key = await pair(async_get_clientsession(self.hass), self.identity,
-                                 self.hass.config.time_zone, user_input["code"].strip())
-            except SyncError:
-                errors["base"] = "pair_failed"
+            code = user_input["code"].strip()
+            if len(code) != 6 or not code.isascii() or not code.isdigit():
+                errors["code"] = "invalid_code"
             else:
-                return self.async_create_entry(title="Focus Ferry", data={"key": key, "install_id": self.identity})
-        return self.async_show_form(step_id="user", data_schema=vol.Schema({vol.Required("code"): vol.All(str, str.strip, vol.Match(r"^[0-9]{6}$"))}), errors=errors)
+                try:
+                    key = await pair(
+                        async_get_clientsession(self.hass), self.identity,
+                        self.hass.config.time_zone, code,
+                    )
+                except SyncError:
+                    errors["base"] = "pair_failed"
+                else:
+                    return self.async_create_entry(
+                        title="Focus Ferry", data={"key": key, "install_id": self.identity}
+                    )
+        return self.async_show_form(
+            step_id="user", data_schema=vol.Schema({vol.Required("code"): str}), errors=errors
+        )
 
     @staticmethod
     @callback
