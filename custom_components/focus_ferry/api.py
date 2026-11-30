@@ -1,6 +1,6 @@
 """StayFree device sync using the protocol documented by stayfree-mcp."""
 from .metrics import summarize
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 
 import aiohttp
 from homeassistant.util import dt as dt_util
@@ -49,10 +49,22 @@ async def pair(session, identity, timezone, code):
 
 async def usage(session, data):
     now = dt_util.utcnow()
-    midnight = dt_util.start_of_local_day().astimezone(now.tzinfo)
+    config = await request(session, "GET", "sync/config", {"key": data["key"]})
+    local = dt_util.as_local(now)
+    hour = config.get("daily_reset_time", 0)
+    reset = datetime.combine(local.date(), time(int(hour)), local.tzinfo)
+    if local < reset:
+        reset -= timedelta(days=1)
+    midnight = reset.astimezone(now.tzinfo)
+    needs_brands = any(c.get("brands") for c in config.get("categories", [])) or any(
+        r.get("brand_ids") for r in config.get("generic_usage_limits", [])
+    )
+    brands = []
+    if needs_brands:
+        brands = await request(session, "GET", "brands", {"install_id": data["install_id"]})
     raw = await request(session, "GET", "sync/devices/sessions", {
         "key": data["key"], "install_id": data["install_id"],
         "start_time": (midnight - timedelta(days=1)).isoformat(),
         "end_time": now.isoformat(),
     })
-    return summarize(raw, midnight.timestamp(), now.timestamp())
+    return summarize(raw, midnight.timestamp(), now.timestamp(), config, brands)
