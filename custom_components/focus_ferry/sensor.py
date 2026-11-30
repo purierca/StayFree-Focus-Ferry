@@ -1,4 +1,5 @@
 """Usage and notification sensors."""
+import json
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.core import callback
 from homeassistant.helpers.event import async_track_state_change_event
@@ -11,6 +12,43 @@ async def async_setup_entry(hass, entry, async_add_entities):
     if source := entry.options.get("source"):
         entities.append(Notification(entry, source))
     async_add_entities(entities)
+    known = set()
+
+    @callback
+    def discover():
+        values = (entry.runtime_data.data or {}).get("values", {})
+        new = [Metric(entry, key, row) for key, row in values.items() if key not in known]
+        known.update(values)
+        if new:
+            async_add_entities(new)
+
+    entry.async_on_unload(entry.runtime_data.async_add_listener(discover))
+    discover()
+
+
+class Metric(CoordinatorEntity, SensorEntity):
+    def __init__(self, entry, key, row):
+        super().__init__(entry.runtime_data)
+        self.key = key
+        self._attr_name = f"Focus Ferry {row[0]}"
+        self._attr_unique_id = entry.entry_id + json.dumps(key, ensure_ascii=True)
+        self._attr_native_unit_of_measurement = row[2]
+        self._attr_entity_registry_enabled_default = key[0] != "source"
+
+    @property
+    def row(self):
+        return (self.coordinator.data or {}).get("values", {}).get(self.key)
+
+    @property
+    def native_value(self):
+        if self.row:
+            return self.row[1]
+        return 0 if self.key[0] in ("app", "source") else None
+
+    @property
+    def extra_state_attributes(self):
+        return self.row[3] if self.row else {}
+
 
 
 class Usage(CoordinatorEntity, SensorEntity):

@@ -1,5 +1,5 @@
 """StayFree device sync using the protocol documented by stayfree-mcp."""
-from collections import defaultdict
+from .metrics import summarize
 from datetime import timedelta
 
 import aiohttp
@@ -56,29 +56,3 @@ async def usage(session, data):
         "end_time": now.isoformat(),
     })
     return summarize(raw, midnight.timestamp(), now.timestamp())
-
-
-def summarize(raw, start, end):
-    devices = defaultdict(list)
-    apps = defaultdict(lambda: defaultdict(list))
-    for category in ("android_apps", "ios_apps", "mac_apps", "linux_apps", "windows_apps", "websites"):
-        for app, record in raw.get(category, {}).items():
-            for row in record.get("sessions", []):
-                left = max(start, row["timestamp"])
-                right = min(end, row["timestamp"] + row["duration"])
-                if right > left:
-                    interval = (left, right)
-                    device = row["install_id"]
-                    devices[device].append(interval)
-                    apps[app][device].append(interval)
-    return {"minutes": minutes(devices), "apps": {app: minutes(rows) for app, rows in apps.items()}}
-
-
-def minutes(devices):
-    seconds = 0
-    for intervals in devices.values():
-        previous_end = 0
-        for left, right in sorted(intervals):
-            seconds += max(0, right - max(left, previous_end))
-            previous_end = max(previous_end, right)
-    return round(seconds / 60, 2)
