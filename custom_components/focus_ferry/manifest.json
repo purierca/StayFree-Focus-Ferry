@@ -1,0 +1,13 @@
+{
+  "domain": "focus_ferry",
+  "name": "Focus Ferry",
+  "codeowners": [
+    "@purierca"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/purierca/focus-ferry",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/purierca/focus-ferry/issues",
+  "version": "0.1.0"
+}

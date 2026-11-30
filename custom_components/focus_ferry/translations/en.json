@@ -1,0 +1,30 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Pair Focus Ferry",
+        "description": "Generate a pairing code in StayFree under Manage Devices, then enter it here.",
+        "data": {
+          "code": "StayFree pairing code"
+        }
+      }
+    },
+    "error": {
+      "pair_failed": "Could not pair. Check connectivity and try a fresh StayFree code."
+    },
+    "abort": {
+      "already_configured": "Focus Ferry is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Android notifications",
+        "description": "Choose the Android Companion App Last notification sensor. Enable it on your phone and allow-list StayFree first.",
+        "data": {
+          "source": "Last notification sensor (optional)"
+        }
+      }
+    }
+  }
+}
