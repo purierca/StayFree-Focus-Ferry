@@ -1,17 +1,50 @@
 # Focus Ferry
 
-Bring StayFree screen time and Android reminders into Home Assistant. Unofficial integration using the paired-device protocol described by [stayfree-mcp](https://github.com/bobby-sills/stayfree-mcp). The upstream interface can change.
+Bring StayFree screen time, synced limits and Android reminders into Home Assistant. Use a remaining-time sensor to trigger an automation when a daily budget falls below five minutes.
 
-## Install and pair
+## Install
 
-1. In HACS, add `https://github.com/purierca/focus-ferry` as a custom repository of type Integration, download Focus Ferry, and restart Home Assistant.
-2. In StayFree, open Manage Devices → Connect Device and generate a pairing code.
-3. In Home Assistant, open Settings → Devices & services → Add integration → Focus Ferry and enter the code. Home Assistant keeps the device identity and group key locally. To revoke access, remove Focus Ferry from StayFree’s device list.
+1. [Add Focus Ferry to HACS / Marketplace](https://my.home-assistant.io/redirect/hacs_repository/?owner=purierca&repository=Focus-Ferry&category=integration). Alternatively, open **Custom repositories**, paste `https://github.com/purierca/Focus-Ferry`, and select **Integration**.
+2. Download **Focus Ferry** and restart Home Assistant.
+3. Open **Settings → Devices & services → Add integration → Focus Ferry**.
 
-## Screen time
+Requires Home Assistant 2026.4 or later. Installation uses the custom repository.
 
-The screen time today sensor reports minutes since local midnight, polling every minute. It merges overlapping sessions on each device and adds minutes across devices. Its app_minutes attribute maps app identifiers and websites to minutes. Only uploaded sessions are visible. Each phone’s sync cadence determines the actual delay.
+## Pair your StayFree group
 
-## See StayFree notifications on Android
+1. On a device already linked to your group, open StayFree’s **Manage Devices → Connect Device** and generate a six-digit code.
+2. Enter the code in Home Assistant. Focus Ferry registers a new device named **Focus Ferry** and joins the group.
+3. Check the device list in StayFree. To revoke access later, remove **Focus Ferry** there.
 
-In the HA Android app, open Settings → Companion app → Manage sensors → Last notification. Enable it, grant notification access, select StayFree in the allow list, and enable notification attributes. After the first reminder, open Focus Ferry’s integration options in HA and select the phone’s Last notification entity. The new sensor holds the latest StayFree message, title and post_time across restarts. Trigger on changes to post_time to catch repeated reminders with identical text. This path works while StayFree cloud sync is offline. To open StayFree from a Companion App notification action, use URI `app://com.burockgames.timeclocker`.
+StayFree supplies the code on the existing device. This flow requires no email address or password. Home Assistant stores the device identity and group credential locally.
+
+## Sensors
+
+| Sensor | What it reports |
+| --- | --- |
+| Screen time today | Minutes across devices since the StayFree daily reset. Overlapping sessions on one device count once. |
+| App or website | Daily minutes for each observed identifier. |
+| App or website by source | Minutes for one identifier on one installation and platform. Enable the desired entities in the entity registry. |
+| Category | Daily minutes for the synced members of a StayFree category. |
+| Rule | Rule type, enabled flag, synced targets and schedule fields where present. |
+| Daily limit | Configured minutes for a time-based daily rule. |
+| Remaining | Daily limit minus uploaded usage for the rule’s targets, down to zero. Disabled rules or unresolved targets show unknown. |
+| StayFree notification | Latest Android reminder, including its title, posting time and app link. Optional setup below. |
+
+Usage refreshes every minute. A device can upload sessions later, so a balance can change after the app closes. Remaining time describes the daily budget. Scheduled blocks, session limits and launch-count rules expose their configuration. Category totals cover memberships returned by sync. Source labels identify StayFree installations.
+
+### Android notifications
+
+1. On the phone, open Home Assistant **Settings → Companion app → Manage sensors → Last notification**.
+2. Grant notification access, add **StayFree** to the allow list and enable notification attributes. Wait for a StayFree reminder.
+3. In Home Assistant, open **Focus Ferry → Configure** and select the phone’s **Last notification** entity.
+
+Trigger an automation on the sensor’s `post_time` attribute to catch consecutive reminders with identical text. Its `app_uri` attribute opens StayFree from an Android Companion notification action.
+
+### Try an automation
+
+In the automation editor, add a **Numeric state** trigger. Select a Focus Ferry **remaining** sensor and set **Below** to **5**. Add a phone notification as the action. The trigger fires when a synced update crosses the threshold.
+
+## About
+
+Focus Ferry uses StayFree’s unofficial device-sync interface. Pairing and uploads depend on StayFree’s service. [StayFree device guide](https://userguide.stayfreeapps.com/settings/manage-devices) · [Protocol reference and attribution](https://github.com/bobby-sills/stayfree-mcp)
