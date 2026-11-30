@@ -28,7 +28,7 @@ class Flow(config_entries.ConfigFlow, domain=DOMAIN):
                 errors["base"] = "pair_failed"
             else:
                 return self.async_create_entry(title="Focus Ferry", data={"key": key, "install_id": self.identity})
-        return self.async_show_form(step_id="user", data_schema=vol.Schema({vol.Required("code"): str}), errors=errors)
+        return self.async_show_form(step_id="user", data_schema=vol.Schema({vol.Required("code"): vol.All(str, str.strip, vol.Match(r"^[0-9]{6}$"))}), errors=errors)
 
     @staticmethod
     @callback
